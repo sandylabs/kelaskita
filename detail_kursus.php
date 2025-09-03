@@ -128,7 +128,13 @@ if (isset($_SESSION['user_id'])) {
         <section class="course-detail-header">
             <div class="container">
                 <div class="course-thumbnail">
-                    <img src="https://placehold.co/600x400/2563eb/ffffff?text=<?php echo urlencode($kursus['judul']); ?>" alt="<?php echo htmlspecialchars($kursus['judul']); ?>">
+                    <?php if (!empty($kursus['gambar_thumbnail']) && file_exists('assets/images/' . $kursus['gambar_thumbnail'])): ?>
+                        <img src="assets/images/<?php echo htmlspecialchars($kursus['gambar_thumbnail']); ?>" alt="<?php echo htmlspecialchars($kursus['judul']); ?>">
+                    <?php else: ?>
+                        <div class="thumbnail-fallback" style="width: 350px; height: 200px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 12px; font-size: 20px;">
+                            <span><?php echo htmlspecialchars($kursus['judul']); ?></span>
+                        </div>
+                    <?php endif; ?>
                 </div>
                 <div class="course-header-info">
                     <span class="category"><?php echo htmlspecialchars($kursus['nama_kategori']); ?></span>
