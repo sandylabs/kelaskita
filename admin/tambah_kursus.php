@@ -49,6 +49,11 @@ require 'templates/sidebar.php';
                 <input type="file" id="gambar_thumbnail" name="gambar_thumbnail" accept="image/*">
                 <small>Kosongkan jika tidak ingin mengubah gambar.</small>
             </div>
+
+            <div class="form-group">
+                <label for="harga">Harga Kursus (Rp)</label>
+                <input type="number" id="harga" name="harga" min="0" value="0" required>
+            </div>
             <div class="form-action">
                 <button type="submit" class="btn-primary-action">Simpan Kursus</button>
             </div>

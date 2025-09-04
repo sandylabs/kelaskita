@@ -37,10 +37,8 @@ $stmt_modul->execute();
 $result_modul = $stmt_modul->get_result();
 
 
-// === PERUBAHAN DIMULAI DI SINI ===
-
 // 4. Cek apakah pengguna sudah terdaftar di kursus ini
-$is_enrolled = false; // Defaultnya, anggap belum terdaftar
+$is_enrolled = false;
 if (isset($_SESSION['user_id'])) {
     $id_pengguna = $_SESSION['user_id'];
     $query_cek_pendaftaran = "SELECT id FROM pendaftaran WHERE id_pengguna = ? AND id_kursus = ?";
@@ -49,12 +47,10 @@ if (isset($_SESSION['user_id'])) {
     $stmt_cek->execute();
     $result_cek = $stmt_cek->get_result();
     if ($result_cek->num_rows > 0) {
-        $is_enrolled = true; // Jika ada datanya, berarti sudah terdaftar
+        $is_enrolled = true;
     }
     $stmt_cek->close();
 }
-
-// === AKHIR DARI PERUBAHAN ===
 ?>
 
 <!DOCTYPE html>
@@ -79,10 +75,21 @@ if (isset($_SESSION['user_id'])) {
         .module-list li { padding: 15px 20px; background: #fff; border: 1px solid #eee; border-radius: 8px; margin-bottom: 10px; font-size: 18px; display: flex; align-items: center; gap: 15px; }
         .sidebar { flex: 1; position: sticky; top: 120px; }
         .action-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; }
-        .btn-enroll { display: block; width: 100%; padding: 15px; font-size: 18px; font-weight: 700; text-decoration: none; color: white; background: var(--primary); border-radius: 8px; transition: all 0.3s; cursor: pointer; }
-        .btn-enroll:hover { background: var(--secondary); transform: translateY(-2px); }
         
-        /* Style baru untuk tombol "Mulai Belajar" */
+        /* === Button Styling yang Diperbarui === */
+        .btn-enroll {
+            display: block; width: 100%; padding: 15px; font-size: 18px;
+            font-weight: 700; text-decoration: none; color: white;
+            background: var(--primary); border-radius: 8px; border: none;
+            cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .btn-enroll:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+        
         .btn-start-learning { background: #10b981; }
         .btn-start-learning:hover { background: #059669; }
 
@@ -100,9 +107,19 @@ if (isset($_SESSION['user_id'])) {
         .btn-modal { padding: 10px 25px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; }
         .btn-cancel { background: #eee; border: 1px solid #ddd; color: #333; }
         .btn-confirm { background: var(--primary); border: 1px solid var(--primary); color: white; }
+        
+        .price-display {
+            font-size: 28px; /* Ukuran font lebih besar */
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
         @media (max-width: 992px) { .course-content-wrapper { flex-direction: column; } .sidebar { position: static; margin-top: 40px; } }
         @media (max-width: 768px) { .course-detail-header .container { flex-direction: column; text-align: center; } .course-thumbnail img { width: 100%; max-width: 400px; } }
     </style>
+    
+    <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="YOUR_CLIENT_KEY"></script>
 </head>
 <body>
 
@@ -172,29 +189,27 @@ if (isset($_SESSION['user_id'])) {
 
             <aside class="sidebar">
                 <div class="action-card">
-                    
-                    <?php if ($is_enrolled): ?>
-                        <h4>Anda Sudah Terdaftar</h4>
-                        <br>
-                        <a href="ruang_belajar.php?id_kursus=<?php echo $id_kursus; ?>" class="btn-enroll btn-start-learning">✅ Mulai Belajar</a>
-                    
-                    <?php elseif (!isset($_SESSION['user_id'])): ?>
-                        <h4>Login Untuk Mendaftar</h4>
-                        <br>
-                        <a href="auth/login.php?redirect=detail_kursus.php?id=<?php echo $id_kursus; ?>" class="btn-enroll">Login</a>
+                    <h4 class="price-display">
+                        <?php echo ($kursus['harga'] > 0) ? 'Rp' . number_format($kursus['harga'], 0, ',', '.') : 'Gratis'; ?>
+                    </h4>
+                    <p style="color: #6b7280; font-size: 14px; margin-bottom: 20px;">Harga Kursus</p>
 
+                    <?php if ($is_enrolled): ?>
+                        <a href="ruang_belajar.php?id_kursus=<?php echo $id_kursus; ?>" class="btn-enroll btn-start-learning">✅ Mulai Belajar</a>
+                    <?php elseif (!isset($_SESSION['user_id'])): ?>
+                        <a href="auth/login.php?redirect=detail_kursus.php?id=<?php echo $id_kursus; ?>" class="btn-enroll">Login untuk Daftar</a>
                     <?php else: ?>
-                        <h4>Mulai Perjalanan Belajarmu</h4>
-                        <br>
-                        <a href="#" onclick="showConfirmationModal(); return false;" class="btn-enroll">Daftar Kursus Ini</a>
+                        <button class="btn-enroll" onclick="showConfirmationModal()">
+                            <?php echo ($kursus['harga'] > 0) ? 'Bayar Kursus Ini' : 'Daftar Kursus Ini'; ?>
+                        </button>
                     <?php endif; ?>
-                    </div>
+                </div>
             </aside>
         </div>
     </main>
 
     <footer class="site-footer">
-        </footer>
+    </footer>
 
     <?php if (isset($_SESSION['user_id']) && !$is_enrolled): ?>
     <div id="confirmationModal" class="modal-overlay">
@@ -210,17 +225,19 @@ if (isset($_SESSION['user_id'])) {
                     <span class="item-value"><?php echo htmlspecialchars($kursus['judul']); ?></span>
                 </div>
                 <div class="item">
-                    <span class="item-label">Kategori:</span>
-                    <span class="item-value"><?php echo htmlspecialchars($kursus['nama_kategori']); ?></span>
-                </div>
-                <div class="item">
-                    <span class="item-label">Oleh:</span>
-                    <span class="item-value"><?php echo htmlspecialchars($kursus['nama_pengguna']); ?></span>
+                    <span class="item-label">Harga:</span>
+                    <span class="item-value">
+                        <?php echo ($kursus['harga'] > 0) ? 'Rp' . number_format($kursus['harga'], 0, ',', '.') : 'Gratis'; ?>
+                    </span>
                 </div>
             </div>
             <div class="modal-footer">
                 <button onclick="hideConfirmationModal()" class="btn-modal btn-cancel">Batal</button>
-                <a id="confirmButton" href="includes/proses_pendaftaran.php?id_kursus=<?php echo $id_kursus; ?>" class="btn-modal btn-confirm">Ya, Konfirmasi & Daftar</a>
+                <?php if ($kursus['harga'] > 0): ?>
+                    <button class="btn-modal btn-confirm" id="pay-button">Bayar Sekarang</button>
+                <?php else: ?>
+                    <a href="includes/proses_pendaftaran.php?id_kursus=<?php echo $id_kursus; ?>" class="btn-modal btn-confirm">Konfirmasi & Daftar</a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -229,6 +246,42 @@ if (isset($_SESSION['user_id'])) {
         function showConfirmationModal() { modal.classList.add('show'); }
         function hideConfirmationModal() { modal.classList.remove('show'); }
         window.onclick = function(event) { if (event.target == modal) { hideConfirmationModal(); } }
+
+        // Tangani klik tombol "Bayar Sekarang"
+        if (document.getElementById('pay-button')) {
+            document.getElementById('pay-button').onclick = function() {
+                fetch('includes/proses_pembayaran.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'id_kursus=<?php echo $id_kursus; ?>'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.snap_token) {
+                        snap.pay(data.snap_token, {
+                            onSuccess: function(result){
+                                alert("Pembayaran berhasil! Anda akan segera diarahkan ke halaman dashboard.");
+                                window.location.href = 'dashboard.php?pesan=Pembayaran berhasil! Anda telah terdaftar di kursus ini.';
+                            },
+                            onPending: function(result){
+                                alert("Menunggu pembayaran Anda.");
+                                window.location.href = 'detail_kursus.php?id=<?php echo $id_kursus; ?>&pesan=Menunggu pembayaran.';
+                            },
+                            onError: function(result){
+                                alert("Pembayaran gagal. Silakan coba lagi.");
+                                window.location.href = 'detail_kursus.php?id=<?php echo $id_kursus; ?>&pesan=Pembayaran gagal.';
+                            },
+                            onClose: function(){
+                                alert('Anda menutup pop-up pembayaran tanpa menyelesaikan transaksi.');
+                            }
+                        });
+                    } else {
+                        alert('Gagal memuat pembayaran: ' + data.error);
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            };
+        }
     </script>
     <?php endif; ?>
 </body>

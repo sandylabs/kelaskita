@@ -79,6 +79,11 @@ require 'templates/sidebar.php';
                 <?php endif; ?>
                 <small>Kosongkan jika tidak ingin mengubah gambar.</small>
             </div>
+
+            <div class="form-group">
+                <label for="harga">Harga Kursus (Rp)</label>
+                <input type="number" id="harga" name="harga" min="0" value="<?php echo htmlspecialchars($kursus['harga']); ?>" required>
+            </div>
             <div class="form-action">
                 <button type="submit" class="btn-primary-action">Simpan Perubahan</button>
             </div>

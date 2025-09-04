@@ -1,6 +1,6 @@
 <?php
 session_start();
-require '../../includes/koneksi.php'; // Path diubah untuk naik dua level
+require '../../includes/koneksi.php';
 
 // Keamanan: Cek sesi login dan peran admin
 if (!isset($_SESSION['user_id']) || $_SESSION['user_peran'] !== 'admin') {
@@ -10,13 +10,12 @@ if (!isset($_SESSION['user_id']) || $_SESSION['user_peran'] !== 'admin') {
 
 // Cek apakah data dikirim melalui metode POST
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Ambil semua data dari form
     $id_kursus = $_POST['id_kursus'];
     $judul = $_POST['judul'];
     $deskripsi = $_POST['deskripsi'];
+    $harga = $_POST['harga']; // Tambahkan baris ini
     $id_kategori = $_POST['id_kategori'];
 
-    // Cek apakah id kursus valid
     if (empty($id_kursus)) {
         header("Location: ../kelola_kursus.php?error=ID Kursus tidak valid.");
         exit();
@@ -31,7 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $gambar_lama = $old_data['gambar_thumbnail'];
     $stmt_old_img->close();
 
-    $gambar_thumbnail = $gambar_lama; // Defaultnya gunakan gambar lama
+    $gambar_thumbnail = $gambar_lama;
 
     // Logika untuk menangani upload gambar thumbnail baru
     if (isset($_FILES['gambar_thumbnail']) && $_FILES['gambar_thumbnail']['error'] == 0) {
@@ -42,7 +41,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $nama_file_unik = uniqid() . '.' . $tipe_file;
         $target_file = $target_dir . $nama_file_unik;
 
-        // Validasi file (opsional tapi disarankan)
         $check = getimagesize($_FILES["gambar_thumbnail"]["tmp_name"]);
         if($check === false) {
             header("Location: ../edit_kursus.php?id=$id_kursus&error=File bukan gambar.");
@@ -53,22 +51,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             exit();
         }
 
-        // Coba unggah file baru
         if (move_uploaded_file($_FILES["gambar_thumbnail"]["tmp_name"], $target_file)) {
-            // Hapus gambar lama jika ada dan berhasil unggah yang baru
             if (!empty($gambar_lama) && file_exists($target_dir . $gambar_lama)) {
                 unlink($target_dir . $gambar_lama);
             }
-            $gambar_thumbnail = $nama_file_unik; // Gunakan nama file baru
+            $gambar_thumbnail = $nama_file_unik;
         } else {
             header("Location: ../edit_kursus.php?id=$id_kursus&error=Gagal mengunggah gambar.");
             exit();
         }
     }
 
-    // Query UPDATE untuk memperbarui data di database
-    $stmt = $conn->prepare("UPDATE kursus SET judul = ?, deskripsi = ?, gambar_thumbnail = ?, id_kategori = ? WHERE id = ?");
-    $stmt->bind_param("sssii", $judul, $deskripsi, $gambar_thumbnail, $id_kategori, $id_kursus);
+    // Perbarui data di database, tambahkan `harga` ke dalam query
+    $stmt = $conn->prepare("UPDATE kursus SET judul = ?, deskripsi = ?, harga = ?, gambar_thumbnail = ?, id_kategori = ? WHERE id = ?");
+    $stmt->bind_param("ssdsii", $judul, $deskripsi, $harga, $gambar_thumbnail, $id_kategori, $id_kursus); // sssdii untuk string, string, decimal, string, int, int
 
     if ($stmt->execute()) {
         header("Location: ../kelola_kursus.php?pesan=Kursus berhasil diperbarui!");
@@ -82,7 +78,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $conn->close();
 
 } else {
-    // Jika diakses langsung, kembalikan
     header("Location: ../kelola_kursus.php");
     exit();
 }
